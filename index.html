@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Bang TV Thiet ke</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;background:#071411;overflow:hidden}
+iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#071411;overflow:hidden}
+</style>
+</head>
+<body>
+<iframe id="f" scrolling="no" allow="autoplay; fullscreen"></iframe>
+<script>
+/* TV wrapper (ES5): nhung bang tvtk, tu tai lai khung khi TV ngu/mat mang/trang trang. */
+(function(){
+var BASE="https://script.google.com/macros/s/AKfycbzpsqbEJVjPV0Zcw1y9…IHod7ONs3xIEo29JlQXIEk/exec?page=tvtk&k=sUnBov4kXT9ZuvnWT4O8";
+var TICK=5000, JUMP=120000, PERIOD=45*60000, LOADWAIT=60000, MINGAP=3000;
+var f=document.getElementById("f"), lastTick=Date.now(), lastRel=0, loadT=null, perT=null, n=0;
+var W=window.TVW={reloads:[],loads:0};
+function now(){return Date.now()}
+function arm(){
+  if(loadT)clearTimeout(loadT);
+  loadT=setTimeout(function(){reload("no-load-60s",true)},LOADWAIT);
+  if(perT)clearTimeout(perT);
+  perT=setTimeout(function(){reload("periodic",true)},PERIOD);
+}
+function reload(why,force){
+  var t=now();
+  if(!force&&t-lastRel<MINGAP)return;
+  lastRel=t;n++;
+  W.reloads.push({t:t,why:why});
+  try{f.src=BASE+"&_w="+t+"x"+n}catch(e){location.reload()}
+  arm();
+}
+f.onload=function(){W.loads++;if(loadT){clearTimeout(loadT);loadT=null}};
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&document.visibilityState!=="hidden")reload("visible")});
+window.addEventListener("online",function(){reload("online")});
+window.addEventListener("pageshow",function(e){if(e&&e.persisted)reload("pageshow")});
+setInterval(function(){
+  var t=now(),gap=t-lastTick;lastTick=t;
+  if(gap>JUMP)reload("clock-jump-"+Math.round(gap/1000)+"s");
+},TICK);
+reload("start",true);
+})();
+</script>
+</body>
+</html>
